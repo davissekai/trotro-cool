@@ -1,0 +1,264 @@
+"""Comprehensive positive, CLI, and invariant-rejection tests for spec/schema.py."""
+
+from __future__ import annotations
+
+import copy
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+from pydantic import ValidationError
+
+from spec.schema import DEFAULT_SPEC_PATH, SystemParams, load_system_params
+
+
+@pytest.fixture(scope="module")
+def _base_raw_data() -> dict[str, Any]:
+    return json.loads(DEFAULT_SPEC_PATH.read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def valid_raw(_base_raw_data: dict[str, Any]) -> dict[str, Any]:
+    return copy.deepcopy(_base_raw_data)
+
+
+# --- Positive & CLI Tests (4) ---
+
+
+def test_default_system_params_loads_and_matches_locked_hero() -> None:
+    import spec
+
+    assert spec.DEFAULT_SPEC_PATH == DEFAULT_SPEC_PATH
+    assert spec.SystemParams is SystemParams
+    assert spec.load_system_params is load_system_params
+
+    params = load_system_params(DEFAULT_SPEC_PATH)
+    hero = params.get_hero_sku()
+    assert hero.sku_code == "SKU-M"
+    assert hero.total_roof_mass_kg == pytest.approx(86.0)
+    assert hero.total_vehicle_height_mm == pytest.approx(2983.0)
+    assert hero.total_system_mass_kg == pytest.approx(141.0)
+    assert hero.electrical.pack_kwh == pytest.approx(5.376)
+    assert hero.usable_pack_kwh == pytest.approx(4.5696)
+    assert params.skus.sku_l_coaster.total_roof_mass_kg == pytest.approx(98.0)
+    assert params.skus.sku_l_coaster.total_vehicle_height_mm == pytest.approx(2900.0)
+    assert params.skus.sku_s_hiace.total_roof_mass_kg == pytest.approx(48.0)
+    assert params.skus.sku_s_hiace.total_vehicle_height_mm == pytest.approx(2530.0)
+
+
+def test_cli_exits_zero_on_valid_spec() -> None:
+    proc = subprocess.run(
+        [sys.executable, "-m", "spec.schema"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stderr == ""
+    assert "SKU-M" in proc.stdout
+    assert "SKU-L" in proc.stdout
+    assert "SKU-S" in proc.stdout
+
+
+def test_cli_exits_nonzero_on_invalid_spec(
+    valid_raw: dict[str, Any], tmp_path: Path
+) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["electrical"]["v_max_charge_v"] = 65.0
+    bad_file = tmp_path / "bad_params.json"
+    bad_file.write_text(json.dumps(valid_raw), encoding="utf-8")
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "spec.schema", "--spec", str(bad_file)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode != 0
+    assert proc.stderr.strip() != ""
+
+
+def test_cli_exits_nonzero_on_missing_file(tmp_path: Path) -> None:
+    missing = tmp_path / "does_not_exist.json"
+    proc = subprocess.run(
+        [sys.executable, "-m", "spec.schema", "--spec", str(missing)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode != 0
+    assert proc.stderr.strip() != ""
+
+
+# --- Invariant Rejection Perturbation Tests (25+ distinct cases) ---
+
+
+def test_rejects_extra_unknown_key(valid_raw: dict[str, Any]) -> None:
+    valid_raw["metadata"]["unexpected_key"] = 123
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_roof_mass_exceeding_limit(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["cooling_pod"]["mass_pod_kg"] = 130.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_pod_height_above_230mm(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["cooling_pod"]["height_mm"] = 235.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_vehicle_height_above_2990mm(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["cooling_pod"]["mount_stack_mm"] = 50.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_vehicle_height_above_legal_4500mm(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_l_coaster"]["vehicle"]["exterior_height_mm"] = 4300.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_standing_aisle_headroom_below_1850mm(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["vehicle"]["actual_aisle_headroom_mm"] = 1820.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_hiace_headroom_above_cabin_height(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_s_hiace"]["vehicle"]["actual_aisle_headroom_mm"] = 1650.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_selv_voltage_violation(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["electrical"]["v_max_charge_v"] = 60.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_voltage_ordering_violation(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["electrical"]["v_min_v"] = 52.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_pack_kwh_arithmetic_mismatch(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["electrical"]["pack_kwh"] = 5.12
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_solar_total_wp_mismatch(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["solar_canopy"]["total_wp"] = 1200
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_boost_below_nominal_capacity(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["cooling_pod"]["capacity_boost_kw"] = 6.5
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_cop_elec_power_mismatch(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["cooling_pod"]["elec_power_nom_kw"] = 3.5
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_cell_clamp_above_50kn(valid_raw: dict[str, Any]) -> None:
+    valid_raw["mechanical_manufacturing"]["battery_vault"]["cell_clamp_max_kn"] = 55.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_battery_vault_too_narrow_for_cells(valid_raw: dict[str, Any]) -> None:
+    valid_raw["mechanical_manufacturing"]["battery_vault"]["width_mm"] = 250.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_32v_fuse_on_48v_pack(valid_raw: dict[str, Any]) -> None:
+    valid_raw["electrical_protection"]["fuse_voltage_rating_v"] = 32.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_low_aic_fuse(valid_raw: dict[str, Any]) -> None:
+    valid_raw["electrical_protection"]["fuse_aic_a"] = 1000
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_ina226_low_vcm_sensor(valid_raw: dict[str, Any]) -> None:
+    valid_raw["electrical_protection"]["current_sensor_vcm_max_v"] = 36.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+@pytest.mark.parametrize(
+    ("field", "bad_value"),
+    [
+        ("primary", "R290"),
+        ("oil", "PAG"),
+        ("r1234yf_ready", False),
+    ],
+)
+def test_rejects_prohibited_refrigerant_and_pag_oil(
+    valid_raw: dict[str, Any], field: str, bad_value: Any
+) -> None:
+    valid_raw["refrigerant"][field] = bad_value
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_co2_limit_above_2000ppm(valid_raw: dict[str, Any]) -> None:
+    valid_raw["climate"]["comfort_targets"]["co2_max_ppm"] = 2200.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+@pytest.mark.parametrize(
+    ("field", "bad_value"),
+    [
+        ("v_jet_min_m_s", 0.5),
+        ("v_jet_max_m_s", 1.5),
+    ],
+)
+def test_rejects_jet_velocity_out_of_ashrae55_bounds(
+    valid_raw: dict[str, Any], field: str, bad_value: float
+) -> None:
+    valid_raw["climate"]["comfort_targets"][field] = bad_value
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_psychrometric_ordering_violation(valid_raw: dict[str, Any]) -> None:
+    valid_raw["climate"]["cases"]["a1"]["t_dp_c"] = 30.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_inverted_landed_cost_multipliers(valid_raw: dict[str, Any]) -> None:
+    valid_raw["economics_ghana"]["landed_mult_waiver_2027"] = 1.45
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_low_hdt_polymer(valid_raw: dict[str, Any]) -> None:
+    valid_raw["mechanical_manufacturing"]["polymer_min_hdt_c"] = 72.0
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)
+
+
+def test_rejects_2oz_pcb_annular_ring_violation(valid_raw: dict[str, Any]) -> None:
+    valid_raw["electrical_protection"]["pcb_min_annular_2oz_mm"] = 0.15
+    with pytest.raises(ValidationError):
+        SystemParams.model_validate(valid_raw)

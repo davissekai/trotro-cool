@@ -1,0 +1,60 @@
+[project]
+name = "trotro-cool"
+version = "0.1.0"
+description = "TrotroCool-48: Manufacturing-ready dual-circuit 48V DC solar-hybrid retrofit cooling system for Accra trotro buses"
+requires-python = ">=3.12"
+dependencies = [
+    "build123d>=0.15.0",
+    "cadquery>=2.8.0",
+    "ezdxf>=1.4.5",
+    "trimesh>=5.2.6",
+    "pygltflib>=1.16.5",
+    "shapely>=2.2.0",
+    "manifold3d>=4.0.0",
+    "numpy>=2.5.0",
+    "scipy>=1.18.0",
+    "pandas>=3.1.0",
+    "CoolProp>=8.1.0",
+    "psychrolib>=2.5.0",
+    "pyvista>=0.49.0",
+    "matplotlib>=3.11.0",
+    "cairosvg>=2.9.0",
+    "Pillow>=13.0.0",
+    "svgwrite>=1.4.3",
+    "schemdraw>=0.23",
+    "kiutils>=1.4.8",
+    "pygerber>=2.4.3",
+    "weasyprint>=70.0",
+    "reportlab>=5.2.0",
+    "pymupdf>=2.3",
+    "typst>=0.15.0",
+    "pydantic>=2.7,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["spec/tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: long-running simulation, CAD, or render tests",
+    "e2e: opaque-box end-to-end verification tests",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".venv", "outputs", "web/node_modules", "web/dist", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

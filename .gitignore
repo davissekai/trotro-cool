@@ -1,0 +1,52 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Packaging & build directories
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Test, lint & type-check caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Web viewer dependencies & build cache
+node_modules/
+web/node_modules/
+web/dist/
+.vite/
+
+# C/C++ & Firmware scratch builds (final verified artifacts go to outputs/firmware/)
+firmware/build/
+firmware/build-host/
+firmware/build-arm/
+*.o
+*.d
+
+# KiCad autosave / backup / cache files
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-backups/
+fp-info-cache
+_autosave-*
+
+# Temporary, editor & OS clutter
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.env
+.env.local
