@@ -191,14 +191,14 @@ class VehicleSpec(StrictModel):
                 f"Headroom ordering violated: min ({self.min_aisle_headroom_mm}) "
                 f"<= actual ({self.actual_aisle_headroom_mm}) <= cabin ({self.cabin_height_mm})"
             )
-        if (self.cabin_height_mm - self.actual_aisle_headroom_mm) > 50.0:
-            raise ValueError("Center-aisle headroom loss must be <= 50.0 mm (no duct intrusion)")
         if self.requires_standing_headroom and (
             self.min_aisle_headroom_mm < 1850.0 or self.actual_aisle_headroom_mm < 1850.0
         ):
             raise ValueError(
                 "Standing-headroom vehicles require min and actual aisle headroom >= 1850.0 mm"
             )
+        if (self.cabin_height_mm - self.actual_aisle_headroom_mm) > 50.0:
+            raise ValueError("Center-aisle headroom loss must be <= 50.0 mm (no duct intrusion)")
         if self.sprinter_h3_grp_roof_limit_kg != 0.0:
             raise ValueError("sprinter_h3_grp_roof_limit_kg must remain locked at 0.0 kg")
         return self
@@ -397,20 +397,20 @@ class SkuSpec(StrictModel):
                 f"{self.sku_code} total roof mass ({self.total_roof_mass_kg:.1f} kg) "
                 f"must be strictly below roof dynamic limit ({self.vehicle.roof_dynamic_limit_kg:.1f} kg)"
             )
-        if self.total_vehicle_height_mm > self.vehicle.target_max_height_mm:
+        if self.total_vehicle_height_mm >= self.vehicle.legal_max_height_mm:
             raise ValueError(
                 f"{self.sku_code} total vehicle height ({self.total_vehicle_height_mm:.1f} mm) "
-                f"exceeds target_max_height_mm ({self.vehicle.target_max_height_mm:.1f} mm)"
+                f"must be strictly below legal max ({self.vehicle.legal_max_height_mm:.1f} mm)"
             )
         if self.total_vehicle_height_mm > 2990.0:
             raise ValueError(
                 f"{self.sku_code} total vehicle height ({self.total_vehicle_height_mm:.1f} mm) "
                 f"exceeds 2990.0 mm ceiling"
             )
-        if self.total_vehicle_height_mm >= self.vehicle.legal_max_height_mm:
+        if self.total_vehicle_height_mm > self.vehicle.target_max_height_mm:
             raise ValueError(
                 f"{self.sku_code} total vehicle height ({self.total_vehicle_height_mm:.1f} mm) "
-                f"must be strictly below legal max ({self.vehicle.legal_max_height_mm:.1f} mm)"
+                f"exceeds target_max_height_mm ({self.vehicle.target_max_height_mm:.1f} mm)"
             )
         if self.ducts.length_mm >= self.vehicle.cabin_length_mm:
             raise ValueError(
@@ -507,12 +507,21 @@ class MechanicalManufacturingSpec(StrictModel):
 
     @model_validator(mode="after")
     def validate_manufacturing(self) -> MechanicalManufacturingSpec:
+        if self.sheet_alloy != "5052-H32":
+            raise ValueError(
+                f"sheet_alloy must be '5052-H32' for R=1t forming and coastal corrosion resistance "
+                f"(got {self.sheet_alloy!r})"
+            )
         if not (self.sheet_range_min_mm <= self.sheet_thickness_mm <= self.sheet_range_max_mm):
             raise ValueError("sheet_thickness_mm must fall within [sheet_range_min_mm, sheet_range_max_mm]")
         if self.bend_radius_t_ratio < 1.0:
             raise ValueError("5052-H32 bend radius ratio must be >= 1.0t")
         if not (0.35 <= self.k_factor <= 0.45):
             raise ValueError("Sheet-metal K-factor must lie within [0.35, 0.45]")
+        if self.coating_standard not in {"AAMA 2604", "AAMA 2605"}:
+            raise ValueError(
+                f"coating_standard must be 'AAMA 2604' or 'AAMA 2605' (got {self.coating_standard!r})"
+            )
         if self.coating_dft_min_um >= self.coating_dft_max_um:
             raise ValueError("coating_dft_min_um must be strictly less than coating_dft_max_um")
         if self.salt_spray_hr < 1000:
@@ -610,6 +619,11 @@ class RefrigerantSpec(StrictModel):
             raise ValueError("Refrigerant ASHRAE safety class must be A1")
         if self.oil != "POE68":
             raise ValueError("Dielectric compressor oil must be POE68 (PAG prohibited)")
+        if self.seals != "HNBR":
+            raise ValueError(
+                f"Compressor/circuit seals must be 'HNBR' for R134a/R1234yf/POE68 compatibility "
+                f"(got {self.seals!r})"
+            )
         if not self.r1234yf_ready:
             raise ValueError("Hardware seals/oil must be R1234yf drop-in ready")
         if self.primary in self.prohibited_refrigerants:
@@ -620,8 +634,12 @@ class RefrigerantSpec(StrictModel):
             raise ValueError("PAG must be explicitly listed in prohibited_oils")
         if "R290" not in self.prohibited_refrigerants or "LPG" not in self.prohibited_refrigerants:
             raise ValueError("Both R290 and LPG must be explicitly listed in prohibited_refrigerants")
-        if "POE68" not in self.nameplate_text or "NO PAG" not in self.nameplate_text:
-            raise ValueError("Embossed nameplate_text must explicitly state POE68 and NO PAG")
+        if (
+            "POE68" not in self.nameplate_text
+            or "NO PAG" not in self.nameplate_text
+            or "NO LPG" not in self.nameplate_text
+        ):
+            raise ValueError("Embossed nameplate_text must explicitly state POE68, NO PAG, and NO LPG")
         if self.charge_per_circuit_kg > 1.5:
             raise ValueError("charge_per_circuit_kg must be <= 1.5 kg")
         return self
