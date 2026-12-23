@@ -296,3 +296,109 @@ def test_rejects_2oz_pcb_annular_ring_violation(valid_raw: dict[str, Any]) -> No
     valid_raw["electrical_protection"]["pcb_min_annular_2oz_mm"] = 0.15
     with pytest.raises(ValidationError, match=r"annular ring must be >= 0\.254 mm"):
         SystemParams.model_validate(valid_raw)
+
+
+@pytest.mark.parametrize(
+    ("section_path", "non_finite_value"),
+    [
+        (("climate", "cases", "a1", "hi_c"), float("nan")),
+        (("climate", "cases", "a1", "wbgt_in_c"), float("inf")),
+        (("climate", "comfort_targets", "delta_set_c"), float("-inf")),
+        (("skus", "sku_m_sprinter", "vehicle", "roof_dynamic_limit_kg"), float("inf")),
+    ],
+)
+def test_rejects_non_finite_floats_in_model_validate(
+    valid_raw: dict[str, Any],
+    section_path: tuple[str, ...],
+    non_finite_value: float,
+) -> None:
+    cursor: dict[str, Any] = valid_raw
+    for key in section_path[:-1]:
+        cursor = cursor[key]
+    cursor[section_path[-1]] = non_finite_value
+    with pytest.raises(ValidationError, match="finite number"):
+        SystemParams.model_validate(valid_raw)
+
+
+@pytest.mark.parametrize("constant_token", ["NaN", "Infinity", "-Infinity"])
+def test_rejects_non_standard_json_constants_in_load_and_cli(
+    valid_raw: dict[str, Any], tmp_path: Path, constant_token: str
+) -> None:
+    valid_raw["climate"]["cases"]["a1"]["wbgt_in_c"] = 999999.12345
+    bad_json = json.dumps(valid_raw).replace("999999.12345", constant_token)
+    bad_file = tmp_path / f"non_finite_{constant_token}.json"
+    bad_file.write_text(bad_json, encoding="utf-8")
+
+    with pytest.raises(
+        ValueError, match=f"Non-standard JSON constant not permitted: {constant_token}"
+    ):
+        load_system_params(bad_file)
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "spec.schema", "--spec", str(bad_file)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "[FAIL]" in proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
+def test_cli_exits_cleanly_on_non_utf8_file(tmp_path: Path) -> None:
+    bad_bin = tmp_path / "non_utf8.bin"
+    bad_bin.write_bytes(b"\xff\xfe\x00\x80\x81")
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "spec.schema", "--spec", str(bad_bin)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "[FAIL]" in proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
+def test_rejects_bool_coercion_into_numeric_and_literal_fields(valid_raw: dict[str, Any]) -> None:
+    case_float = copy.deepcopy(valid_raw)
+    case_float["skus"]["sku_m_sprinter"]["vehicle"]["sprinter_h3_grp_roof_limit_kg"] = False
+    with pytest.raises(
+        ValidationError,
+        match="Boolean value False is not permitted for field 'sprinter_h3_grp_roof_limit_kg'",
+    ):
+        SystemParams.model_validate(case_float)
+
+    case_literal = copy.deepcopy(valid_raw)
+    case_literal["skus"]["sku_s_hiace"]["cooling_pod"]["n_circuits"] = True
+    with pytest.raises(
+        ValidationError,
+        match="Boolean value True is not permitted for field 'n_circuits'",
+    ):
+        SystemParams.model_validate(case_literal)
+
+    case_int = copy.deepcopy(valid_raw)
+    case_int["mechanical_manufacturing"]["battery_vault"]["cell_rows"] = True
+    with pytest.raises(
+        ValidationError,
+        match="Boolean value True is not permitted for field 'cell_rows'",
+    ):
+        SystemParams.model_validate(case_int)
+
+
+def test_preserves_json_int_to_float_and_list_to_tuple(valid_raw: dict[str, Any]) -> None:
+    valid_raw["skus"]["sku_m_sprinter"]["vehicle"]["roof_dynamic_limit_kg"] = 150
+    params = SystemParams.model_validate(valid_raw)
+    assert isinstance(params.skus.sku_m_sprinter.vehicle.roof_dynamic_limit_kg, float)
+    assert params.skus.sku_m_sprinter.vehicle.roof_dynamic_limit_kg == pytest.approx(150.0)
+    assert isinstance(params.refrigerant.prohibited_oils, tuple)
+
+
+@pytest.mark.parametrize("sku_key", ["sku_m_sprinter", "sku_l_coaster"])
+def test_rejects_disabling_standing_headroom_on_large_skus(
+    valid_raw: dict[str, Any], sku_key: str
+) -> None:
+    valid_raw["skus"][sku_key]["vehicle"]["requires_standing_headroom"] = False
+    with pytest.raises(ValidationError, match="requires standing aisle headroom"):
+        SystemParams.model_validate(valid_raw)
+

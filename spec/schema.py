@@ -5,18 +5,47 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import types
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Any, Literal, Union, get_args, get_origin
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 DEFAULT_SPEC_PATH = Path(__file__).resolve().parent / "system_params.json"
 
 
-class StrictModel(BaseModel):
-    """Base model forbidding unknown keys and enforcing immutability."""
+def _annotation_allows_bool(annotation: Any) -> bool:
+    """Return True only when a field annotation explicitly accepts bool."""
+    origin = get_origin(annotation)
+    if origin is Annotated:
+        return _annotation_allows_bool(get_args(annotation)[0])
+    if origin in (Union, types.UnionType):
+        return any(_annotation_allows_bool(arg) for arg in get_args(annotation))
+    if origin is Literal:
+        return any(type(arg) is bool for arg in get_args(annotation))
+    return annotation is bool
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+
+class StrictModel(BaseModel):
+    """Base model forbidding unknown keys, non-finite floats, bool coercion, and mutation."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_bool_coercion(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        for field_name, field_info in cls.model_fields.items():
+            if (
+                field_name in data
+                and isinstance(data[field_name], bool)
+                and not _annotation_allows_bool(field_info.annotation)
+            ):
+                raise ValueError(
+                    f"Boolean value {data[field_name]!r} is not permitted for field '{field_name}'"
+                )
+        return data
 
 
 class MetadataSpec(StrictModel):
@@ -761,14 +790,26 @@ class SystemParams(StrictModel):
             raise ValueError("SKU-M Sprinter hero build requires dual-circuit (n_circuits == 2) N+1 redundancy")
         if self.skus.sku_l_coaster.cooling_pod.n_circuits != 2:
             raise ValueError("SKU-L Coaster build requires dual-circuit (n_circuits == 2) N+1 redundancy")
+        if not self.skus.sku_m_sprinter.vehicle.requires_standing_headroom:
+            raise ValueError(
+                "SKU-M Sprinter hero build requires standing aisle headroom (requires_standing_headroom == True)"
+            )
+        if not self.skus.sku_l_coaster.vehicle.requires_standing_headroom:
+            raise ValueError(
+                "SKU-L Coaster build requires standing aisle headroom (requires_standing_headroom == True)"
+            )
         return self
+
+
+def _reject_json_constant(val: str) -> None:
+    raise ValueError(f"Non-standard JSON constant not permitted: {val}")
 
 
 def load_system_params(path: Path | str | None = None) -> SystemParams:
     """Load and strictly validate the Master SSOT JSON parameter file."""
     spec_path = Path(path) if path is not None else DEFAULT_SPEC_PATH
     raw_text = spec_path.read_text(encoding="utf-8")
-    data = json.loads(raw_text)
+    data = json.loads(raw_text, parse_constant=_reject_json_constant)
     return SystemParams.model_validate(data)
 
 
@@ -787,7 +828,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         params = load_system_params(args.spec)
-    except (ValidationError, json.JSONDecodeError, OSError) as exc:
+    except (ValidationError, json.JSONDecodeError, UnicodeDecodeError, ValueError, OSError) as exc:
         print(f"[FAIL] Spec validation failed for {args.spec}: {exc}", file=sys.stderr)
         return 1
 
