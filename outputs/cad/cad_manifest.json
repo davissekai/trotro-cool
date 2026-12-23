@@ -1,0 +1,598 @@
+{
+  "metadata": {
+    "project_name": "TrotroCool-48",
+    "ssot_version": "1.0.0",
+    "schema_version": "1.0.0",
+    "hero_sku": "sku_m_sprinter",
+    "sheet_alloy": "5052-H32",
+    "coating": "AAMA 2604 RAL 9003",
+    "generated_by": "cad.build_all"
+  },
+  "parts": {
+    "rooftop_pod": {
+      "sku_code": "SKU-M",
+      "n_circuits": 2,
+      "n_compressors": 2,
+      "drain_count": 2,
+      "drain_id_mm": 16.0,
+      "mass_kg": 62.0,
+      "computed_sheet_metal_mass_kg": 36.71,
+      "height_limit_mm": 230.0,
+      "bbox_mm": {
+        "x_min_mm": -780.0,
+        "x_max_mm": 780.0,
+        "y_min_mm": -560.0,
+        "y_max_mm": 562.0,
+        "z_min_mm": 0.0,
+        "z_max_mm": 225.0,
+        "x_mm": 1560.0,
+        "y_mm": 1122.0,
+        "z_mm": 225.0
+      },
+      "subcomponents": {
+        "base_pan_5052_h32": {
+          "material": "5052-H32",
+          "volume_cm3": 6441.48,
+          "bbox_mm": {
+            "x_min_mm": -780.0,
+            "x_max_mm": 780.0,
+            "y_min_mm": -560.0,
+            "y_max_mm": 560.0,
+            "z_min_mm": 0.0,
+            "z_max_mm": 34.0,
+            "x_mm": 1560.0,
+            "y_mm": 1120.0,
+            "z_mm": 34.0
+          }
+        },
+        "scroll_compressors": {
+          "count": 2,
+          "model": "BTRAC BT5-PD234048 (PD2-34 48V BLDC Scroll)",
+          "displacement_cc": 34.0,
+          "refrigerant": "R134a",
+          "oil": "POE68",
+          "volume_cm3": 3850.44
+        },
+        "microchannel_condensers": {
+          "count": 2,
+          "fin_pitch_min_mm": 1.8,
+          "fpi_max": 14,
+          "volume_cm3": 54177.18
+        },
+        "condenser_fans_ip68": {
+          "count": 2,
+          "rating": "IP68/IP6K9K 24V"
+        },
+        "evaporator_and_drain_pan": {
+          "drain_count": 2,
+          "drain_id_mm": 16.0,
+          "mist_slinger_present": true,
+          "volume_cm3": 19267.58
+        },
+        "erv_and_purge_damper": {
+          "erv_enthalpy_eff_pct": 60.0,
+          "purge_flow_l_s": 350.0,
+          "purge_duration_s": 120.0,
+          "volume_cm3": 6647.52
+        },
+        "harmattan_filter_drawer": {
+          "tool_less": true,
+          "prefilter_ppi": "20-30",
+          "merv_rating": 11
+        },
+        "embossed_nameplate": {
+          "text": "ELECTRIC COMPRESSOR \u2014 R134a + POE68 ONLY \u2014 NO PAG / NO LPG",
+          "prohibited": [
+            "PAG",
+            "R290",
+            "LPG"
+          ]
+        }
+      },
+      "step_file": "rooftop_pod.step",
+      "stl_file": "rooftop_pod.stl",
+      "glb_file": "rooftop_pod.glb",
+      "brep_volume_mm3": 104557200.43,
+      "brep_volume_cm3": 104557.2,
+      "stl_validation": {
+        "watertight": true,
+        "winding_consistent": true,
+        "faces": 8576,
+        "zero_area_faces": 0,
+        "mesh_volume_mm3": 104549445.71,
+        "surface_area_mm2": 12197259.12,
+        "extents_mm": [
+          1560.0,
+          1122.0,
+          225.0
+        ]
+      },
+      "glb_validation": {
+        "n_meshes": 21,
+        "n_nodes": 22,
+        "n_materials": 11,
+        "size_bytes": 463944
+      }
+    },
+    "rooftop_pod_exploded": {
+      "step_file": "rooftop_pod_exploded.step",
+      "stl_file": null,
+      "glb_file": "rooftop_pod_exploded.glb",
+      "brep_volume_mm3": 104557200.43,
+      "brep_volume_cm3": 104557.2,
+      "bbox_mm": {
+        "x_min_mm": -780.0,
+        "x_max_mm": 780.0,
+        "y_min_mm": -560.0,
+        "y_max_mm": 792.0,
+        "z_min_mm": -45.0,
+        "z_max_mm": 445.0,
+        "x_mm": 1560.0,
+        "y_mm": 1352.0,
+        "z_mm": 490.0
+      },
+      "stl_validation": {},
+      "glb_validation": {
+        "n_meshes": 21,
+        "n_nodes": 22,
+        "n_materials": 11,
+        "size_bytes": 463820
+      }
+    },
+    "solar_canopy": {
+      "sku_code": "SKU-M",
+      "n_panels": 5,
+      "panel_wp": 200,
+      "total_wp": 1000,
+      "standoff_gap_mm": 45.0,
+      "solar_interception_pct": 85.0,
+      "mass_kg": 24.0,
+      "pod_clear_bay_x_mm": [
+        -475.0,
+        1175.0
+      ],
+      "rail_y_mm": 635.0,
+      "bbox_mm": {
+        "x_min_mm": -2575.0,
+        "x_max_mm": 2575.0,
+        "y_min_mm": -760.0,
+        "y_max_mm": 760.0,
+        "z_min_mm": 0.0,
+        "z_max_mm": 61.9,
+        "x_mm": 5150.0,
+        "y_mm": 1520.0,
+        "z_mm": 61.9
+      },
+      "step_file": "solar_canopy.step",
+      "stl_file": "solar_canopy.stl",
+      "glb_file": "solar_canopy.glb",
+      "brep_volume_mm3": 55871960.0,
+      "brep_volume_cm3": 55871.96,
+      "stl_validation": {
+        "watertight": true,
+        "winding_consistent": true,
+        "faces": 348,
+        "zero_area_faces": 0,
+        "mesh_volume_mm3": 55871961.2,
+        "surface_area_mm2": 23910430.15,
+        "extents_mm": [
+          5150.0,
+          1520.0,
+          61.9
+        ]
+      },
+      "glb_validation": {
+        "n_meshes": 29,
+        "n_nodes": 30,
+        "n_materials": 5,
+        "size_bytes": 111284
+      }
+    },
+    "cantrail_ducts": {
+      "sku_code": "SKU-M",
+      "n_rails": 2,
+      "n_nozzles": 14,
+      "length_mm": 4100.0,
+      "width_mm": 140.0,
+      "height_mm": 95.0,
+      "insulation_mm": 13.0,
+      "center_aisle_clear_width_mm": 1499.0,
+      "mass_kg": 11.0,
+      "bbox_mm": {
+        "x_min_mm": -2050.0,
+        "x_max_mm": 2050.0,
+        "y_min_mm": -889.5,
+        "y_max_mm": 889.5,
+        "z_min_mm": -85.441,
+        "z_max_mm": 76.0,
+        "x_mm": 4100.0,
+        "y_mm": 1779.0,
+        "z_mm": 161.441
+      },
+      "step_file": "cantrail_ducts.step",
+      "stl_file": "cantrail_ducts.stl",
+      "glb_file": "cantrail_ducts.glb",
+      "brep_volume_mm3": 50548627.46,
+      "brep_volume_cm3": 50548.627,
+      "stl_validation": {
+        "watertight": true,
+        "winding_consistent": true,
+        "faces": 57688,
+        "zero_area_faces": 0,
+        "mesh_volume_mm3": 50547184.81,
+        "surface_area_mm2": 13211693.19,
+        "extents_mm": [
+          4100.0,
+          1779.0,
+          161.436
+        ]
+      },
+      "glb_validation": {
+        "n_meshes": 34,
+        "n_nodes": 35,
+        "n_materials": 4,
+        "size_bytes": 287564
+      }
+    },
+    "jet_nozzle": {
+      "material": "PC-ABS / ASA (HDT >= 95 C)",
+      "bbox_mm": {
+        "x_min_mm": -34.0,
+        "x_max_mm": 34.0,
+        "y_min_mm": -34.0,
+        "y_max_mm": 34.0,
+        "z_min_mm": 0.0,
+        "z_max_mm": 28.712,
+        "x_mm": 68.0,
+        "y_mm": 68.0,
+        "z_mm": 28.712
+      },
+      "step_file": "jet_nozzle.step",
+      "stl_file": "jet_nozzle.stl",
+      "glb_file": "jet_nozzle.glb",
+      "brep_volume_mm3": 42442.61,
+      "brep_volume_cm3": 42.443,
+      "stl_validation": {
+        "watertight": true,
+        "winding_consistent": true,
+        "faces": 3820,
+        "zero_area_faces": 0,
+        "mesh_volume_mm3": 42244.67,
+        "surface_area_mm2": 22259.17,
+        "extents_mm": [
+          68.0,
+          68.0,
+          28.712
+        ]
+      },
+      "glb_validation": {
+        "n_meshes": 2,
+        "n_nodes": 3,
+        "n_materials": 2,
+        "size_bytes": 132100
+      }
+    },
+    "battery_vault": {
+      "sku_code": "SKU-M",
+      "cell_model": "EVE LF105",
+      "n_cells": 16,
+      "pack_kwh": 5.376,
+      "v_max_charge_v": 58.4,
+      "selv_limit_v": 60.0,
+      "inner_width_mm": 335.0,
+      "inner_length_mm": 575.0,
+      "inner_height_mm": 255.0,
+      "bms_bay_clearance_mm": 160.0,
+      "enclosure_mass_5052_kg": 6.1,
+      "mass_kg": 44.0,
+      "bbox_mm": {
+        "x_min_mm": -290.0,
+        "x_max_mm": 290.0,
+        "y_min_mm": -170.0,
+        "y_max_mm": 170.0,
+        "z_min_mm": 0.0,
+        "z_max_mm": 262.0,
+        "x_mm": 580.0,
+        "y_mm": 340.0,
+        "z_mm": 262.0
+      },
+      "step_file": "battery_vault.step",
+      "stl_file": "battery_vault.stl",
+      "glb_file": "battery_vault.glb",
+      "brep_volume_mm3": 19412343.89,
+      "brep_volume_cm3": 19412.344,
+      "stl_validation": {
+        "watertight": true,
+        "winding_consistent": true,
+        "faces": 1664,
+        "zero_area_faces": 0,
+        "mesh_volume_mm3": 19412221.63,
+        "surface_area_mm2": 3315712.77,
+        "extents_mm": [
+          580.0,
+          340.0,
+          262.0
+        ]
+      },
+      "glb_validation": {
+        "n_meshes": 36,
+        "n_nodes": 37,
+        "n_materials": 8,
+        "size_bytes": 181712
+      }
+    }
+  },
+  "mass_rollup_kg": {
+    "pod_mass_kg": 62.0,
+    "canopy_mass_kg": 24.0,
+    "total_roof_mass_kg": 86.0,
+    "roof_dynamic_limit_kg": 150.0,
+    "ducts_mass_kg": 11.0,
+    "vault_mass_kg": 44.0,
+    "total_system_mass_kg": 141.0
+  },
+  "clearance_proof": {
+    "hero_sku": "SKU-M",
+    "vehicle_model": "Mercedes-Benz Sprinter L3H2",
+    "total_vehicle_height_mm": 2983.0,
+    "target_max_height_mm": 2990.0,
+    "practical_bridge_clearance_mm": 3500.0,
+    "legal_max_height_mm": 4500.0,
+    "total_width_mm": 2020.0,
+    "max_legal_width_mm": 2500.0,
+    "total_length_mm": 6967.0,
+    "aisle_headroom_mm": 1945.0,
+    "min_aisle_headroom_mm": 1850.0,
+    "center_aisle_clear_width_mm": 1499.0,
+    "pod_z_min_mm": 2758.0,
+    "mounted_on_roof_rails": true,
+    "roof_bow_cuts": 0,
+    "collision_count": 0,
+    "collisions": [],
+    "sprinter_h3_grp_roof_limit_kg": 0.0,
+    "roof_exception_note": "Sprinter H3 GRP fiberglass super-high roof has 0.0 kg dynamic roof load limit; rooftop pod MUST NOT mount directly to H3 GRP skin without internal steel roll-hoop load transfer to cantrails.",
+    "bbox_mm": {
+      "x_min_mm": 0.0,
+      "x_max_mm": 6967.0,
+      "y_min_mm": -1010.0,
+      "y_max_mm": 1010.0,
+      "z_min_mm": 0.0,
+      "z_max_mm": 2983.0,
+      "x_mm": 6967.0,
+      "y_mm": 2020.0,
+      "z_mm": 2983.0
+    },
+    "step_file": "sprinter_vehicle_assembly.step",
+    "stl_file": "sprinter_vehicle_assembly.stl",
+    "glb_file": "sprinter_vehicle_assembly.glb",
+    "brep_volume_mm3": 12691227581.11,
+    "brep_volume_cm3": 12691227.581,
+    "stl_validation": {
+      "watertight": true,
+      "winding_consistent": true,
+      "faces": 45560,
+      "zero_area_faces": 0,
+      "mesh_volume_mm3": 12689820562.32,
+      "surface_area_mm2": 201107908.86,
+      "extents_mm": [
+        6967.0,
+        2020.0,
+        2982.007
+      ]
+    },
+    "glb_validation": {
+      "n_meshes": 157,
+      "n_nodes": 158,
+      "n_materials": 22,
+      "size_bytes": 1231976
+    }
+  },
+  "assembly": {
+    "hero_sku": "SKU-M",
+    "vehicle_model": "Mercedes-Benz Sprinter L3H2",
+    "total_vehicle_height_mm": 2983.0,
+    "target_max_height_mm": 2990.0,
+    "practical_bridge_clearance_mm": 3500.0,
+    "legal_max_height_mm": 4500.0,
+    "total_width_mm": 2020.0,
+    "max_legal_width_mm": 2500.0,
+    "total_length_mm": 6967.0,
+    "aisle_headroom_mm": 1945.0,
+    "min_aisle_headroom_mm": 1850.0,
+    "center_aisle_clear_width_mm": 1499.0,
+    "pod_z_min_mm": 2758.0,
+    "mounted_on_roof_rails": true,
+    "roof_bow_cuts": 0,
+    "collision_count": 0,
+    "collisions": [],
+    "sprinter_h3_grp_roof_limit_kg": 0.0,
+    "roof_exception_note": "Sprinter H3 GRP fiberglass super-high roof has 0.0 kg dynamic roof load limit; rooftop pod MUST NOT mount directly to H3 GRP skin without internal steel roll-hoop load transfer to cantrails.",
+    "bbox_mm": {
+      "x_min_mm": 0.0,
+      "x_max_mm": 6967.0,
+      "y_min_mm": -1010.0,
+      "y_max_mm": 1010.0,
+      "z_min_mm": 0.0,
+      "z_max_mm": 2983.0,
+      "x_mm": 6967.0,
+      "y_mm": 2020.0,
+      "z_mm": 2983.0
+    },
+    "step_file": "sprinter_vehicle_assembly.step",
+    "stl_file": "sprinter_vehicle_assembly.stl",
+    "glb_file": "sprinter_vehicle_assembly.glb",
+    "brep_volume_mm3": 12691227581.11,
+    "brep_volume_cm3": 12691227.581,
+    "stl_validation": {
+      "watertight": true,
+      "winding_consistent": true,
+      "faces": 45560,
+      "zero_area_faces": 0,
+      "mesh_volume_mm3": 12689820562.32,
+      "surface_area_mm2": 201107908.86,
+      "extents_mm": [
+        6967.0,
+        2020.0,
+        2982.007
+      ]
+    },
+    "glb_validation": {
+      "n_meshes": 157,
+      "n_nodes": 158,
+      "n_materials": 22,
+      "size_bytes": 1231976
+    }
+  },
+  "sku_variants": {
+    "sku_m_sprinter": {
+      "sku_code": "SKU-M",
+      "display_name": "TrotroCool-48 Medium (Mercedes-Benz Sprinter L3H2 \u2014 23 Pax Hero)",
+      "vehicle_model": "Mercedes-Benz Sprinter L3H2",
+      "n_pax": 23,
+      "total_roof_mass_kg": 86.0,
+      "roof_dynamic_limit_kg": 150.0,
+      "total_vehicle_height_mm": 2983.0,
+      "aisle_headroom_mm": 1945.0,
+      "pod_dimensions_mm": [
+        1560.0,
+        1120.0,
+        225.0
+      ],
+      "capacity_nom_kw": 7.0,
+      "capacity_boost_kw": 8.5,
+      "solar_total_wp": 1000,
+      "n_nozzles": 14
+    },
+    "sku_l_coaster": {
+      "sku_code": "SKU-L",
+      "display_name": "TrotroCool-48 Large (Toyota Coaster / Hyundai County \u2014 30 Pax)",
+      "vehicle_model": "Toyota Coaster B50/B70 (Hyundai County Compatible)",
+      "n_pax": 30,
+      "total_roof_mass_kg": 98.0,
+      "roof_dynamic_limit_kg": 200.0,
+      "total_vehicle_height_mm": 2900.0,
+      "aisle_headroom_mm": 1855.0,
+      "pod_dimensions_mm": [
+        1720.0,
+        1180.0,
+        225.0
+      ],
+      "capacity_nom_kw": 9.0,
+      "capacity_boost_kw": 10.5,
+      "solar_total_wp": 1400,
+      "n_nozzles": 16
+    },
+    "sku_s_hiace": {
+      "sku_code": "SKU-S",
+      "display_name": "TrotroCool-48 Compact (Toyota HiAce H200 \u2014 15 Pax Budget)",
+      "vehicle_model": "Toyota HiAce H200 Super Long High Roof",
+      "n_pax": 15,
+      "total_roof_mass_kg": 48.0,
+      "roof_dynamic_limit_kg": 100.0,
+      "total_vehicle_height_mm": 2530.0,
+      "aisle_headroom_mm": 1600.0,
+      "pod_dimensions_mm": [
+        1120.0,
+        880.0,
+        210.0
+      ],
+      "capacity_nom_kw": 3.2,
+      "capacity_boost_kw": 3.8,
+      "solar_total_wp": 600,
+      "n_nozzles": 8
+    }
+  },
+  "dxf_patterns": [
+    {
+      "file": "pod_base_pan_flat.dxf",
+      "part_name": "TC48-POD-PAN-01",
+      "alloy": "5052-H32",
+      "thickness_mm": 2.0,
+      "bend_radius_mm": 2.0,
+      "k_factor": 0.4,
+      "ba_90_mm": 4.398,
+      "flat_width_mm": 1564.4,
+      "flat_height_mm": 1124.4,
+      "n_bends": 4,
+      "n_holes": 8
+    },
+    {
+      "file": "pod_lid_shroud_flat.dxf",
+      "part_name": "TC48-POD-LID-02",
+      "alloy": "5052-H32",
+      "thickness_mm": 2.0,
+      "bend_radius_mm": 2.0,
+      "k_factor": 0.4,
+      "ba_90_mm": 4.398,
+      "flat_width_mm": 1936.4,
+      "flat_height_mm": 1496.4,
+      "n_bends": 4,
+      "n_holes": 8
+    },
+    {
+      "file": "harmattan_filter_drawer_flat.dxf",
+      "part_name": "TC48-FLT-DRW-03",
+      "alloy": "5052-H32",
+      "thickness_mm": 1.5,
+      "bend_radius_mm": 1.5,
+      "k_factor": 0.4,
+      "ba_90_mm": 3.299,
+      "flat_width_mm": 424.0,
+      "flat_height_mm": 202.0,
+      "n_bends": 4,
+      "n_holes": 3
+    },
+    {
+      "file": "battery_vault_enclosure_flat.dxf",
+      "part_name": "TC48-BATT-VLT-04",
+      "alloy": "5052-H32",
+      "thickness_mm": 2.5,
+      "bend_radius_mm": 2.5,
+      "k_factor": 0.4,
+      "ba_90_mm": 5.498,
+      "flat_width_mm": 1046.0,
+      "flat_height_mm": 806.0,
+      "n_bends": 4,
+      "n_holes": 5
+    },
+    {
+      "file": "roof_bow_load_spreader_bracket_flat.dxf",
+      "part_name": "TC48-ROOF-BRK-05",
+      "alloy": "5052-H32",
+      "thickness_mm": 3.0,
+      "bend_radius_mm": 3.0,
+      "k_factor": 0.4,
+      "ba_90_mm": 6.597,
+      "flat_width_mm": 240.0,
+      "flat_height_mm": 160.0,
+      "n_bends": 2,
+      "n_holes": 6
+    }
+  ],
+  "engineering_drawings": [
+    {
+      "drawing_no": "TC48-DWG-001",
+      "pdf_file": "dwg_01_rooftop_pod_assembly.pdf",
+      "svg_file": "dwg_01_rooftop_pod_assembly.svg",
+      "title": "ROOFTOP DUAL-CIRCUIT 48V COOLING POD (SKU-M 7.0 KW)"
+    },
+    {
+      "drawing_no": "TC48-DWG-002",
+      "pdf_file": "dwg_02_solar_canopy_and_ducts.pdf",
+      "svg_file": "dwg_02_solar_canopy_and_ducts.svg",
+      "title": "SOLAR PV DOUBLE-ROOF CANOPY & CANTRAIL DUCTS"
+    },
+    {
+      "drawing_no": "TC48-DWG-003",
+      "pdf_file": "dwg_03_battery_vault_assembly.pdf",
+      "svg_file": "dwg_03_battery_vault_assembly.svg",
+      "title": "SHADED UNDER-SEAT 16S LIFEPO4 BATTERY VAULT (5.38 KWH)"
+    },
+    {
+      "drawing_no": "TC48-DWG-004",
+      "pdf_file": "dwg_04_sprinter_vehicle_integration.pdf",
+      "svg_file": "dwg_04_sprinter_vehicle_integration.svg",
+      "title": "MERCEDES SPRINTER L3H2 FULL VEHICLE INTEGRATION"
+    }
+  ]
+}
